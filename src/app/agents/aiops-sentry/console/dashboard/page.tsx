@@ -83,7 +83,7 @@ export default function Dashboard() {
           tooltip="Correlated problems currently open across all domains."
         >
           <div className="text-2xl font-semibold text-navy tabular-nums">{k.activeProblems}</div>
-          <div className="flex gap-1 mt-2">
+          <div className="flex flex-wrap gap-1 mt-2">
             <Pill tone="crimson">P1 · {k.bySeverity.P1}</Pill>
             <Pill tone="amber">P2 · {k.bySeverity.P2}</Pill>
             <Pill tone="blue">P3 · {k.bySeverity.P3}</Pill>

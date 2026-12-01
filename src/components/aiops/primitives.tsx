@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function Card({
   title,
@@ -36,15 +36,29 @@ export function Card({
 
 export function Tooltip({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [open]);
+
   return (
-    <span
-      className="relative inline-flex"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-    >
-      <span className="w-3.5 h-3.5 rounded-full border border-border text-muted-foreground text-[9px] flex items-center justify-center cursor-help">
+    <span ref={ref} className="relative inline-flex">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="w-3.5 h-3.5 rounded-full border border-border text-muted-foreground text-[9px] flex items-center justify-center cursor-pointer"
+        aria-expanded={open}
+      >
         i
-      </span>
+      </button>
       {open && (
         <span className="absolute z-50 left-5 top-0 w-56 p-2 text-xs bg-navy text-navy-foreground rounded-aiops-sm border border-navy">
           {text}
@@ -73,7 +87,7 @@ export function Pill({
   } as const;
   return (
     <span
-      className={`inline-flex items-center h-5 px-2 text-[10px] font-medium uppercase tracking-wide rounded-aiops-sm border ${map[tone]}`}
+      className={`inline-flex shrink-0 items-center h-5 px-2 text-[10px] font-medium uppercase tracking-wide whitespace-nowrap rounded-aiops-sm border ${map[tone]}`}
     >
       {children}
     </span>

@@ -209,10 +209,10 @@ export default function ProblemsPage() {
                     <td className="px-3 py-2.5 w-[130px]">
                       <ConfidenceBar value={p.aiConfidence} label="" />
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <SlaPill risk={p.slaRisk} />
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <StatusPill status={p.status} />
                     </td>
                     <td className="px-3 py-2.5 text-xs max-w-[200px]">
