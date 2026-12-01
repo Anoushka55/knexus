@@ -61,30 +61,32 @@ function AppLayout({ children }: { children: React.ReactNode }) {
       <aside
         className={`${expanded ? "w-60" : "w-14"} transition-[width] duration-200 bg-navy text-navy-foreground border-r border-sidebar-border flex flex-col sticky top-0 h-screen z-30`}
       >
-        <div className="h-14 flex items-center px-3 border-b border-sidebar-border gap-1">
-          <Link
-            href="/"
-            title="Back to K-Nexus.AI"
-            className="flex items-center min-w-0 flex-1 h-9 -mx-1 px-1 rounded-aiops-sm hover:bg-sidebar-accent transition-colors"
-          >
-            <div className="w-8 h-8 shrink-0">
-              <svg viewBox="0 0 32 32" width={32} height={32}>
-                <rect x="3" y="3" width="11" height="11" fill="#fff" />
-                <rect x="18" y="3" width="11" height="11" fill="#005EB8" />
-                <rect x="3" y="18" width="11" height="11" fill="#005EB8" />
-                <rect x="18" y="18" width="11" height="11" fill="#00B0A0" />
-              </svg>
-            </div>
-            {expanded && (
+        <div
+          className={`h-14 flex items-center border-b border-sidebar-border ${expanded ? "px-3 gap-1" : "justify-center"}`}
+        >
+          {expanded && (
+            <Link
+              href="/"
+              title="Back to K-Nexus.AI"
+              className="flex items-center min-w-0 flex-1 h-9 -mx-1 px-1 rounded-aiops-sm hover:bg-sidebar-accent transition-colors"
+            >
+              <div className="w-8 h-8 shrink-0">
+                <svg viewBox="0 0 32 32" width={32} height={32}>
+                  <rect x="3" y="3" width="11" height="11" fill="#fff" />
+                  <rect x="18" y="3" width="11" height="11" fill="#005EB8" />
+                  <rect x="3" y="18" width="11" height="11" fill="#005EB8" />
+                  <rect x="18" y="18" width="11" height="11" fill="#00B0A0" />
+                </svg>
+              </div>
               <span className="ml-2 text-sm font-semibold tracking-tight leading-tight truncate">
                 AI SRE Operations
               </span>
-            )}
-          </Link>
+            </Link>
+          )}
           <button
             onClick={() => setExpanded((e) => !e)}
             title={expanded ? "Collapse sidebar" : "Expand sidebar"}
-            className="shrink-0 w-7 h-7 flex items-center justify-center rounded-aiops-sm text-white/70 hover:bg-sidebar-accent hover:text-white"
+            className={`shrink-0 w-7 h-7 flex items-center justify-center rounded-aiops-sm text-white/70 hover:bg-sidebar-accent hover:text-white ${expanded ? "" : "mx-auto"}`}
           >
             {expanded ? (
               <PanelLeftClose className="w-4 h-4" />
@@ -93,6 +95,23 @@ function AppLayout({ children }: { children: React.ReactNode }) {
             )}
           </button>
         </div>
+
+        {!expanded && (
+          <Link
+            href="/"
+            title="Back to K-Nexus.AI"
+            className="flex items-center justify-center h-12 border-b border-sidebar-border hover:bg-sidebar-accent transition-colors"
+          >
+            <div className="w-7 h-7 shrink-0">
+              <svg viewBox="0 0 32 32" width={28} height={28}>
+                <rect x="3" y="3" width="11" height="11" fill="#fff" />
+                <rect x="18" y="3" width="11" height="11" fill="#005EB8" />
+                <rect x="3" y="18" width="11" height="11" fill="#005EB8" />
+                <rect x="18" y="18" width="11" height="11" fill="#00B0A0" />
+              </svg>
+            </div>
+          </Link>
+        )}
 
         <nav className="flex-1 py-3 overflow-y-auto">
           <div className="pb-3 mb-3 border-b border-sidebar-border">
