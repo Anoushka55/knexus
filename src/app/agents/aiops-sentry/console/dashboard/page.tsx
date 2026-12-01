@@ -44,7 +44,7 @@ export default function Dashboard() {
       {/* Page header */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-navy">AI Operations Control Tower</h1>
+          <h1 className="text-lg font-semibold text-navy">AI SRE Operations Control Tower</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             AI-powered service assurance and autonomous operations across connectivity, cloud,
             communication, infrastructure and security.

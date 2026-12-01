@@ -57,7 +57,7 @@ export default function TslmPage() {
       <Card className="overflow-hidden">
         <div className="p-5 flex flex-wrap items-center justify-between gap-4 bg-background">
           <div className="max-w-xl">
-            <div className="text-sm font-semibold text-foreground">See the engine behind AI Operations</div>
+            <div className="text-sm font-semibold text-foreground">See the engine behind AI SRE Operations</div>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
               This console shows what the AI concludes. TSLM is where it works that out: a graph of how everything connects,
               searched to find causes. Open it to explore the graph directly.
