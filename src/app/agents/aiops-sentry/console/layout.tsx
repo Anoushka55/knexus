@@ -17,8 +17,9 @@ import {
   Settings,
   Bell,
   ChevronDown,
-  Presentation,
   Share2,
+  Gauge as GaugeIcon,
+  Cable,
 } from "lucide-react";
 import { SessionProvider, useSession } from "@/lib/aiops/session";
 import { kpis, scenarios } from "@/lib/aiops";
@@ -32,6 +33,8 @@ const nav = [
   { to: `${BASE}/correlation`, label: "Correlation Explorer", icon: Network },
   { to: `${BASE}/journeys`, label: "Service Journeys", icon: RouteIcon },
   { to: `${BASE}/predictive`, label: "Predictive AI", icon: Sparkles },
+  { to: `${BASE}/congestion`, label: "Congestion Forecast", icon: GaugeIcon },
+  { to: `${BASE}/fibre-cut`, label: "Fibre Cut Restoration", icon: Cable },
   { to: `${BASE}/playbooks`, label: "Agentic Playbooks", icon: Workflow },
   { to: `${BASE}/similar`, label: "Remediation History", icon: History },
   { to: `${BASE}/agent`, label: "Operations Copilot", icon: Bot },
@@ -51,7 +54,7 @@ export default function AiOpsSentryLayout({ children }: { children: React.ReactN
 function AppLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [hover, setHover] = useState(false);
-  const { demoMode, setDemoMode, scenario, setScenario, live, setLive, shift } = useSession();
+  const { scenario, setScenario, live, setLive, shift } = useSession();
   const k = kpis(shift);
 
   return (
@@ -116,7 +119,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
 
         {hover && (
           <div className="px-4 py-3 border-t border-sidebar-border text-[10px] text-white/50 leading-relaxed">
-            Anonymized client operational data, used to demonstrate platform capability.
+            Illustrative data
           </div>
         )}
       </aside>
@@ -134,67 +137,46 @@ function AppLayout({ children }: { children: React.ReactNode }) {
 
           <div className="flex-1 min-w-0 flex justify-center overflow-hidden">
             <div className="flex items-center gap-2 min-w-0 overflow-x-auto no-scrollbar">
-              <button
-                onClick={() => setDemoMode(!demoMode)}
-                title="Curated dataset with the workshop scenarios in focus"
-                className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border text-xs shrink-0 whitespace-nowrap transition-colors ${
-                  demoMode
-                    ? "bg-navy text-white border-navy"
-                    : "bg-background text-muted-foreground border-border hover:text-foreground"
-                }`}
-              >
-                <Presentation className="w-3.5 h-3.5" /> Demo Mode
-              </button>
-
-              {demoMode && (
-                <div className="inline-flex items-center bg-background border border-border rounded-full p-0.5 shrink-0">
+              <div className="inline-flex items-center bg-background border border-border rounded-full p-0.5 shrink-0">
+                <button
+                  onClick={() => setScenario("all")}
+                  className={`px-2.5 h-6 text-[11px] rounded-full whitespace-nowrap transition-colors ${
+                    scenario === "all"
+                      ? "bg-navy text-white"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  All scenarios
+                </button>
+                {scenarios.map((s) => (
                   <button
-                    onClick={() => setScenario("all")}
-                    className={`px-2.5 h-6 text-[11px] rounded-full whitespace-nowrap transition-colors ${
-                      scenario === "all"
+                    key={s.id}
+                    onClick={() => setScenario(s.id)}
+                    title={s.headline}
+                    className={`px-2.5 h-6 text-[11px] rounded-full transition-colors whitespace-nowrap ${
+                      scenario === s.id
                         ? "bg-navy text-white"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    All scenarios
+                    {s.name}
                   </button>
-                  {scenarios.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => setScenario(s.id)}
-                      title={s.headline}
-                      className={`px-2.5 h-6 text-[11px] rounded-full transition-colors whitespace-nowrap ${
-                        scenario === s.id
-                          ? "bg-navy text-white"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {s.name}
-                    </button>
-                  ))}
-                </div>
-              )}
+                ))}
+              </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span
-              className="hidden lg:inline-flex items-center h-7 px-2.5 rounded-full border border-border bg-background text-xs text-muted-foreground"
-              title="This environment runs on anonymized, representative client operational data."
-            >
-              Client Deployment
-            </span>
-
             <button
               onClick={() => setLive(!live)}
-              title={live ? "Pause the operations simulation" : "Resume the operations simulation"}
+              title={live ? "Pause auto-refresh" : "Resume auto-refresh"}
               className="inline-flex items-center gap-2 px-2.5 h-7 border border-border rounded-full bg-background hover:border-navy"
             >
               <span
                 className={`w-2 h-2 rounded-full ${live ? "bg-success aiops-pulse-dot" : "bg-muted-foreground"}`}
               />
               <span className="text-xs text-foreground whitespace-nowrap">
-                {live ? "Live Operations Simulation" : "Simulation paused"}
+                {live ? "Auto-refresh on" : "Paused"}
               </span>
             </button>
 

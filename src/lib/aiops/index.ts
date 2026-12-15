@@ -213,7 +213,7 @@ export function kpis(shift = 0): Kpis {
 
 /* Scenario focus
  *
- * Demo Mode uses these to bring one operational story to the front across
+ * The scenario filter uses these to bring one operational story to the front across
  * every page without hiding the rest of the environment.
  */
 

@@ -64,7 +64,7 @@ export default function AgentPage() {
           <div className="min-w-0">
             <div className="text-sm font-semibold">Operations Copilot</div>
             <div className="text-[11px] text-muted-foreground truncate">
-              Reads the same correlated dataset the console renders. Actions are simulated.
+              Reads the same correlated dataset the console renders. Actions run as dry runs.
             </div>
           </div>
         </header>
@@ -204,7 +204,7 @@ function AgentBubble({
             }`}
           >
             {response.verification ? <ShieldCheck className="w-3 h-3" /> : null}
-            Simulation
+            Dry run
           </div>
         )}
 

@@ -310,14 +310,14 @@ export function ProblemDrawer({ problem, onClose }: { problem: Problem; onClose:
                           onClick={runSimulation}
                           className="w-full inline-flex items-center justify-center gap-1.5 h-9 px-3 text-sm bg-teal text-white rounded-aiops-sm hover:opacity-90"
                         >
-                          <Zap className="w-4 h-4" /> Simulate recommended action
+                          <Zap className="w-4 h-4" /> Dry run recommended action
                         </button>
                       )}
                       {stage === "executing" && (
                         <div className="border border-teal/40 bg-teal/5 rounded-aiops-sm p-3 text-xs">
                           <div className="flex items-center gap-2 font-medium text-teal">
                             <span className="w-2 h-2 rounded-full bg-teal aiops-pulse-dot" />
-                            Simulation in progress
+                            Dry run in progress
                           </div>
                           <div className="mt-1 text-muted-foreground">{playbook?.execution}</div>
                         </div>
@@ -325,11 +325,11 @@ export function ProblemDrawer({ problem, onClose }: { problem: Problem; onClose:
                       {stage === "verified" && (
                         <div className="border border-success/40 bg-success/5 rounded-aiops-sm p-3">
                           <div className="flex items-center gap-2 text-xs font-semibold text-success">
-                            <ShieldCheck className="w-3.5 h-3.5" /> Simulation verified
+                            <ShieldCheck className="w-3.5 h-3.5" /> Dry run complete
                           </div>
                           <div className="mt-1.5 text-xs">{playbook?.verification}</div>
                           <div className="mt-2 text-[10px] text-muted-foreground">
-                            Simulated outcome. No infrastructure was changed.
+                            Projected outcome. No infrastructure was changed.
                           </div>
                         </div>
                       )}

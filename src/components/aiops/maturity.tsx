@@ -69,7 +69,7 @@ export function MaturityLadder({ compact = false }: { compact?: boolean }) {
       )}
 
       <p className="mt-3 text-[11px] text-muted-foreground">
-        Stages one to six are demonstrated in this environment. Learn describes how remediation
+        Stages one to six are covered in this console. Learn describes how remediation
         outcomes would feed back into recommendation ranking; no training loop runs here.
       </p>
     </div>
@@ -113,7 +113,7 @@ export function NarrativeStrip({
     },
     { key: "predict", name: "Predict", caption: "Likely future incidents", value: stats.predict },
     { key: "recommend", name: "Recommend", caption: "Best next action", value: stats.recommend },
-    { key: "act", name: "Act", caption: "Approved actions, simulated here", value: stats.act },
+    { key: "act", name: "Act", caption: "Approved actions, dry run here", value: stats.act },
   ];
 
   return (

@@ -37,7 +37,7 @@ export default function CorrelationPage() {
     correlated[0];
 
   // Explicit selection by the user; cleared when the focused scenario changes
-  // so Demo Mode brings the matching problem forward.
+  // so the scenario filter brings the matching problem forward.
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [level, setLevel] = useState(3);
 

@@ -34,7 +34,7 @@ const stageOrder: PlaybookStatus[] = [
   "AI Recommended",
   "Awaiting Approval",
   "Approved",
-  "Simulated Execution",
+  "Dry Run",
   "Verified",
 ];
 
@@ -53,7 +53,7 @@ export default function PlaybooksPage() {
     const current = statusOf(p);
     const next = stageOrder[Math.min(stageOrder.indexOf(current) + 1, stageOrder.length - 1)];
     setProgress((s) => ({ ...s, [p.id]: next }));
-    if (next === "Simulated Execution") {
+    if (next === "Dry Run") {
       window.setTimeout(() => setProgress((s) => ({ ...s, [p.id]: "Verified" })), 1600);
     }
   };
@@ -63,8 +63,8 @@ export default function PlaybooksPage() {
       <div>
         <h1 className="text-lg font-semibold text-navy">Agentic Playbooks</h1>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Recommend, approve, execute and verify. Execution in this environment is simulated; the
-          platform holds no live control of infrastructure here.
+          Recommend, approve, dry run and verify. The platform holds no live control of
+          infrastructure here.
         </p>
       </div>
 
@@ -152,7 +152,7 @@ export default function PlaybooksPage() {
                       {status !== "Verified" ? (
                         <button
                           onClick={() => advance(p)}
-                          disabled={status === "Simulated Execution"}
+                          disabled={status === "Dry Run"}
                           className="inline-flex items-center gap-1.5 h-9 px-3 text-sm bg-teal text-white rounded-aiops-sm hover:opacity-90 disabled:opacity-60"
                         >
                           <Zap className="w-4 h-4" />
@@ -161,14 +161,14 @@ export default function PlaybooksPage() {
                             : status === "Awaiting Approval"
                               ? "Approve"
                               : status === "Approved"
-                                ? "Run simulated execution"
-                                : "Executing…"}
+                                ? "Start dry run"
+                                : "Running…"}
                         </button>
                       ) : (
                         <div className="flex items-center gap-2 border border-success/40 bg-success/5 rounded-aiops-sm px-3 py-2">
                           <ShieldCheck className="w-4 h-4 text-success" />
                           <span className="text-xs">
-                            <b className="text-success">Verified.</b> {p.verification}
+                            <b className="text-success">Dry run complete. Check:</b> {p.verification}
                           </span>
                         </div>
                       )}
@@ -187,7 +187,7 @@ export default function PlaybooksPage() {
                         </button>
                       )}
                       <span className="text-[10px] text-muted-foreground">
-                        Execution is simulated. No infrastructure is changed by this environment.
+                        Dry run: no infrastructure is changed.
                       </span>
                     </div>
                   </div>
@@ -229,7 +229,7 @@ function StageFlow({ playbook, status }: { playbook: Playbook; status: PlaybookS
   const reached =
     status === "Verified"
       ? 6
-      : status === "Simulated Execution"
+      : status === "Dry Run"
         ? 5
         : status === "Approved"
           ? 4

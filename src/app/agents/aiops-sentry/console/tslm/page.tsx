@@ -135,7 +135,7 @@ export default function TslmPage() {
       </Card>
 
       <p className="text-[11px] text-muted-foreground leading-relaxed">
-        Note: the TSLM demo data is built around customers and billing, while this console shows network events. It is the same
+        Note: TSLM is built around customer and billing data, while this console shows network events. It is the same
         engine working on different data, so the screens will not match one for one.
       </p>
     </div>

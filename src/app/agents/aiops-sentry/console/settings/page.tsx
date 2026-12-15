@@ -6,14 +6,14 @@ import { rawSignalVolume24h } from "@/lib/aiops/events";
 import { useSession } from "@/lib/aiops/session";
 
 export default function SettingsPage() {
-  const { live, setLive, demoMode, setDemoMode, shift, reset } = useSession();
+  const { live, setLive, shift, reset } = useSession();
 
   return (
     <div className="p-5 max-w-5xl space-y-4">
       <div>
         <h1 className="text-lg font-semibold text-navy">Settings</h1>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Environment, data sources and demonstration controls.
+          Environment, data sources and view controls.
         </p>
       </div>
 
@@ -21,12 +21,11 @@ export default function SettingsPage() {
         <Card title="Environment" className="col-span-12 lg:col-span-6">
           <dl className="space-y-2.5 text-sm">
             {[
-              ["Deployment", "Client Deployment"],
-              ["Data", "Anonymized, representative operational data"],
+              ["Data", "Illustrative"],
               ["Region", "ap-south-1"],
               ["Time zone", "Asia/Kolkata (IST)"],
               ["Reporting window", "Rolling 24 hours"],
-              ["Execution mode", "Simulated — no live infrastructure control"],
+              ["Execution mode", "Dry run: no changes are made to infrastructure"],
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 border-b border-border pb-2">
                 <dt className="text-muted-foreground shrink-0">{k}</dt>
@@ -36,25 +35,19 @@ export default function SettingsPage() {
           </dl>
         </Card>
 
-        <Card title="Demonstration controls" className="col-span-12 lg:col-span-6">
+        <Card title="View controls" className="col-span-12 lg:col-span-6">
           <div className="space-y-3">
             <Toggle
-              label="Demo Mode"
-              hint="Keeps the curated scenarios in focus and prevents empty states."
-              value={demoMode}
-              onChange={setDemoMode}
-            />
-            <Toggle
-              label="Live Operations Simulation"
-              hint="Advances the deterministic event timeline so telemetry, alerts and problem counts move."
+              label="Auto-refresh"
+              hint="Advances the event timeline so telemetry, alerts and problem counts move."
               value={live}
               onChange={setLive}
             />
             <div className="flex items-center justify-between border border-border rounded-aiops-sm p-3">
               <div className="min-w-0">
-                <div className="text-sm font-medium">Simulation position</div>
+                <div className="text-sm font-medium">Timeline position</div>
                 <div className="text-[11px] text-muted-foreground">
-                  {shift} simulated minutes elapsed since load
+                  {shift} minutes advanced since load
                 </div>
               </div>
               <button

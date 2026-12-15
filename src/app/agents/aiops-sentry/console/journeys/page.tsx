@@ -26,7 +26,7 @@ export default function JourneysPage() {
   const [openId, setOpenId] = useState<string>("JRN-CONN");
   const [selected, setSelected] = useState<Problem | null>(null);
 
-  // Demo Mode: bring the journey behind the focused scenario to the front.
+  // Scenario filter: bring the journey behind the focused scenario to the front.
   useEffect(() => {
     if (scenario === "all") return;
     const domainId = scenarioById[scenario]?.domainId;

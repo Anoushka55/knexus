@@ -5,7 +5,7 @@ import type { ScenarioId } from "./types";
 import { scenarios } from "./index";
 
 /**
- * Live Operations Simulation.
+ * Operations timeline.
  *
  * A single monotonic clock drives the whole application. `shift` counts
  * minutes advanced since the page loaded; every derived value in the data
@@ -25,8 +25,6 @@ interface SessionValue {
   shift: number;
   live: boolean;
   setLive: (v: boolean) => void;
-  demoMode: boolean;
-  setDemoMode: (v: boolean) => void;
   scenario: ScenarioFocus;
   setScenario: (v: ScenarioFocus) => void;
   reset: () => void;
@@ -39,7 +37,6 @@ const SessionContext = createContext<SessionValue | null>(null);
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [shift, setShift] = useState(0);
   const [live, setLive] = useState(true);
-  const [demoMode, setDemoMode] = useState(true);
   const [scenario, setScenario] = useState<ScenarioFocus>("all");
 
   useEffect(() => {
@@ -58,8 +55,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo<SessionValue>(
-    () => ({ shift, live, setLive, demoMode, setDemoMode, scenario, setScenario, reset, inFocus }),
-    [shift, live, demoMode, scenario, reset, inFocus],
+    () => ({ shift, live, setLive, scenario, setScenario, reset, inFocus }),
+    [shift, live, scenario, reset, inFocus],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

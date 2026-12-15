@@ -210,7 +210,7 @@ export type PlaybookStatus =
   | "AI Recommended"
   | "Awaiting Approval"
   | "Approved"
-  | "Simulated Execution"
+  | "Dry Run"
   | "Verified";
 
 export interface Playbook {

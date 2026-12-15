@@ -1,0 +1,17 @@
+Domain,Source_Class,Predicate,Target_Class,Meaning
+Physical,Router,LOCATED_AT,PoP,Site of a router
+Physical,Port,PART_OF,Router,Port belongs to a router
+Physical,PhysicalLink,CONNECTS,Router,Physical adjacency
+Physical,PhysicalLink,ENDS_ON,Port,Interface at each end; congestion is per direction
+Physical,PhysicalLink,RIDES_ON,FiberSegment,Physical cable dependency
+Risk,FiberSegment,BELONGS_TO_SRLG,SharedRiskGroup,Common failure domain
+Logical,Circuit,TRAVERSES,PhysicalLink,Circuit physical dependency
+Logical,Circuit,HAS_CANDIDATE_ROUTE,AlternatePath,"Candidate reroute, not guaranteed feasible"
+Logical,AlternatePath,TRAVERSES,PhysicalLink,Backup physical route
+Service,EnterpriseService,USES,Circuit,Service dependency
+Business,EnterpriseCustomer,SUBSCRIBES_TO,EnterpriseService,Customer impact mapping
+Business,EnterpriseService,GOVERNED_BY,SLA,Quality requirement (held by the service)
+Business,EnterpriseService,COVERED_BY,Contract,Commercial link
+Application,Application,DEPENDS_ON,EnterpriseService,Experience dependency
+Event,NetworkEvent,OBSERVED_ON,PhysicalLink,Event attaches to a topology instance
+Logical,Circuit,PROTECTED_BY,AlternatePath,Pre-provisioned path the network switches to by itself

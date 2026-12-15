@@ -141,7 +141,7 @@ export default function Dashboard() {
 
         <Kpi
           title="Automated actions"
-          tooltip="Playbook executions completed in this environment. All execution is simulated."
+          tooltip="Playbook executions completed in this environment. All runs are dry runs."
         >
           <div className="text-2xl font-semibold text-navy tabular-nums">{k.automatedActions}</div>
           <div className="text-xs text-muted-foreground mt-2">

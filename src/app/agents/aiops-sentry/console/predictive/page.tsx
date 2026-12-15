@@ -223,28 +223,28 @@ function PreventiveAction({
             }}
             className="inline-flex items-center gap-1.5 h-9 px-3 text-sm bg-teal text-white rounded-aiops-sm hover:opacity-90"
           >
-            <Zap className="w-4 h-4" /> Simulate preventive action
+            <Zap className="w-4 h-4" /> Dry run preventive action
           </button>
         )}
         {stage === "running" && (
           <div className="border border-teal/40 bg-teal/5 rounded-aiops-sm p-3 text-xs">
             <div className="flex items-center gap-2 font-medium text-teal">
               <span className="w-2 h-2 rounded-full bg-teal aiops-pulse-dot" />
-              Simulation in progress on {device}
+              Dry run in progress on {device}
             </div>
           </div>
         )}
         {stage === "done" && (
           <div className="border border-success/40 bg-success/5 rounded-aiops-sm p-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-success">
-              <ShieldCheck className="w-3.5 h-3.5" /> Simulation verified
+              <ShieldCheck className="w-3.5 h-3.5" /> Dry run complete
             </div>
             <div className="mt-1.5 text-xs">
-              Contributing signals return below threshold and the predicted impact no longer occurs
+              Projected: contributing signals return below threshold and the predicted impact no longer occurs
               in the projection window.
             </div>
             <div className="mt-2 text-[10px] text-muted-foreground">
-              Simulated outcome. No infrastructure was changed.
+              Projected outcome. No infrastructure was changed.
             </div>
             <button
               onClick={() => setStage("idle")}

@@ -216,7 +216,7 @@ function build(intent: Intent, ctx: AgentContext): AgentResponse {
         ],
         bullets: [action.detail],
         confidence: action.confidence,
-        action: { label: "Execute (simulated)", kind: "execute" },
+        action: { label: "Run dry run", kind: "execute" },
       };
     }
 
@@ -236,36 +236,36 @@ function build(intent: Intent, ctx: AgentContext): AgentResponse {
           "The secondary WAN path currently has the headroom to absorb the critical traffic classes.",
         ],
         confidence: pred.probability,
-        action: { label: "Execute recommended action (simulated)", kind: "execute" },
+        action: { label: "Dry run the recommended action", kind: "execute" },
       };
     }
 
     case "execute": {
       const pb = playbookById["PB-01"];
       return {
-        text: "Simulation: traffic failover initiated. Critical traffic classes are being re-pointed from WAN-EDGE-MUM-07 to the secondary path on WAN-EDGE-MUM-12.",
+        text: "Dry run: traffic failover. Critical traffic classes would be re-pointed from WAN-EDGE-MUM-07 to the secondary path on WAN-EDGE-MUM-12.",
         facts: [
           { label: "Playbook", value: `${pb.id} · ${pb.name}` },
           { label: "Approval", value: pb.approval },
-          { label: "Mode", value: "Simulated execution" },
+          { label: "Mode", value: "Dry run" },
           { label: "Verification", value: pb.verification },
         ],
         simulated: true,
-        action: { label: "Show verification", kind: "verify" },
+        action: { label: "Show projected result", kind: "verify" },
       };
     }
 
     case "verify": {
       return {
-        text: "Simulation verified: packet loss reduced and service health restored.",
+        text: "Dry run complete. Projected result: packet loss falls and service health recovers.",
         facts: [
           { label: "Packet loss", value: "3.4% → 0.11%" },
           { label: "Latency", value: "124ms → 42ms" },
-          { label: "Services back inside SLA", value: "3 of 3" },
-          { label: "Engineer time saved", value: "34 minutes" },
+          { label: "Services expected inside SLA", value: "3 of 3" },
+          { label: "Expected engineer time saved", value: "34 minutes" },
         ],
         bullets: [
-          "No infrastructure was changed. This is a simulated outcome shown for the demonstration.",
+          "Projected values. No infrastructure was changed.",
         ],
         simulated: true,
         verification: true,
