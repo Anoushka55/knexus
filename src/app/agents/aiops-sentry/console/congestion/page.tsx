@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Card, Pill } from "@/components/aiops/primitives";
 import { Footnote, Steps, Table, Tabs, type Step } from "@/components/aiops/detail";
+import { DiscoveryRun, NetworkExplorer } from "@/components/aiops/explore";
+import { TimeChart } from "@/components/aiops/time-chart";
 import raw from "@/lib/aiops/congestion-data.json";
 
 // Everything on this screen comes from usecases/predictive-congestion/pipeline.py.
@@ -64,7 +66,14 @@ const discovery = [
 const detail = raw.detail;
 const net = raw.network;
 const def = raw.definition;
-const TABS = ["Incident view", "How it works", "Model and results", `All alerts (${detail.alerts.length})`];
+const TABS = [
+  "Incident view",
+  "Discovery",
+  "Network and ontology",
+  "How it works",
+  "Model and results",
+  `All alerts (${detail.alerts.length})`,
+];
 
 const steps: Step[] = [
   {
@@ -158,7 +167,7 @@ export default function PredictiveCongestion() {
       <div className="grid grid-cols-12 gap-4">
         <div className="col-span-12 xl:col-span-7 space-y-4">
           <Card title={`${s.linkId}`} subtitle={s.interface}>
-            <Chart s={s} showAfter={approved} />
+            <IncidentChart key={`${s.id}-${approved}`} s={s} showAfter={approved} />
             <p className="text-xs mt-3">{story(s)}</p>
           </Card>
 
@@ -229,7 +238,22 @@ export default function PredictiveCongestion() {
         </div>
       )}
 
-      {tab === TABS[1] && (
+      {tab === "Discovery" && <DiscoveryRun />}
+
+      {tab === "Network and ontology" && (
+        <NetworkExplorer
+          styleFor={linkLoad}
+          initial="LNK-018"
+          extra={(id) => <LinkHistory key={id} id={id} />}
+          legend={
+            <p className="text-[11px] text-muted-foreground mt-2">
+              Line colour: violation episodes in the two test weeks. Red three or more, orange one or two, grey none.
+            </p>
+          }
+        />
+      )}
+
+      {tab === "How it works" && (
         <div className="space-y-4">
           <p className="text-sm max-w-3xl">
             In one line: spot a link that is about to become congested, see which customers it would hurt, and move
@@ -261,7 +285,7 @@ export default function PredictiveCongestion() {
         </div>
       )}
 
-      {tab === TABS[2] && (
+      {tab === "Model and results" && (
         <div className="space-y-4">
       <Card title="Model scorecard" subtitle={`Test weeks 11–12 · ${model.episodes} episodes`}>
         <p className="text-xs mb-2">
@@ -373,11 +397,12 @@ export default function PredictiveCongestion() {
           />
         </Card>
       </div>
+      <ThresholdExplorer />
       <Footnote />
         </div>
       )}
 
-      {tab === TABS[3] && (
+      {tab === TABS[5] && (
         <Card title="Every alert in the two test weeks" subtitle="Nothing filtered out">
           <Table
             head={["Day, time", "Link", "Direction", "Risk", "Load then", "What happened", "Violation minutes"]}
@@ -414,7 +439,7 @@ function story(s: Scenario) {
   return `Alert raised with ${s.probability}% risk, but no violation episode followed. This is why a person approves every move.`;
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="border border-border rounded-aiops-sm p-2">
       <div className="text-lg font-semibold text-navy tabular-nums">{value}</div>
@@ -423,64 +448,112 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-function Chart({ s, showAfter }: { s: Scenario; showAfter: boolean }) {
-  const W = 640;
-  const H = 230;
-  const left = 34;
-  const top = 18;
-  const bottom = 24;
-  const min = s.series.offset[0];
-  const max = s.series.offset[s.series.offset.length - 1];
-  const x = (t: number) => left + ((t - min) / (max - min)) * (W - left - 8);
-  const y = (v: number) => top + (1 - v / 100) * (H - top - bottom);
-  const line = (values: number[]) => values.map((v, i) => `${x(s.series.offset[i])},${y(v)}`).join(" ");
+function IncidentChart({ s, showAfter }: { s: Scenario; showAfter: boolean }) {
+  const at = (offset: number | null) => (offset === null ? -1 : s.series.offset.indexOf(offset));
   const origin = s.alertOffset === null ? "episode start" : "alert";
-
+  const lines = [
+    { name: "Utilisation %", color: "var(--navy)", values: s.series.util },
+    { name: "Forecast risk %", color: "var(--blue)", values: s.series.risk },
+  ];
+  if (showAfter && s.series.utilAfter)
+    lines.push({ name: "After the move %", color: "var(--teal)", values: s.series.utilAfter });
+  const marks = [
+    { at: at(s.alertOffset), label: "Alert", color: "var(--blue)" },
+    { at: at(s.episodeOffset), label: "Violation starts", color: "var(--crimson)" },
+  ].filter((m) => m.at >= 0);
   return (
-    <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Utilisation and forecast risk">
-        {[0, 20, 40, 60, 80, 100].map((v) => (
-          <g key={v}>
-            <line x1={left} x2={W - 8} y1={y(v)} y2={y(v)} stroke="var(--border)" />
-            <text x={left - 6} y={y(v) + 3} textAnchor="end" fontSize="10" fill="var(--muted-foreground)">
-              {v}
-            </text>
-          </g>
-        ))}
-        {[-90, -60, -30, 0, 30, 60, 90].map((t) => (
-          <text key={t} x={x(t)} y={H - 8} textAnchor="middle" fontSize="10" fill="var(--muted-foreground)">
-            {t}
-          </text>
-        ))}
-        <line x1={left} x2={W - 8} y1={y(80)} y2={y(80)} stroke="var(--amber)" strokeDasharray="4 3" />
-        {s.alertOffset !== null && <Marker x={x(s.alertOffset)} label="Alert" color="var(--blue)" h={H - bottom} />}
-        {s.episodeOffset !== null && (
-          <Marker x={x(s.episodeOffset)} label="Violation starts" color="var(--crimson)" h={H - bottom} />
-        )}
-        <polyline fill="none" stroke="var(--blue)" strokeWidth="1" strokeOpacity="0.5" points={line(s.series.risk)} />
-        <polyline fill="none" stroke="var(--navy)" strokeWidth="1.8" points={line(s.series.util)} />
-        {showAfter && s.series.utilAfter && (
-          <polyline fill="none" stroke="var(--teal)" strokeWidth="1.8" points={line(s.series.utilAfter)} />
-        )}
-      </svg>
-      <div className="flex flex-wrap gap-4 text-[11px] text-muted-foreground">
-        <span className="text-navy">— Utilisation %</span>
-        <span className="text-blue">— Forecast risk %</span>
-        <span className="text-amber">- - High utilisation (80%)</span>
-        {showAfter && <span className="text-teal">— Projected utilisation after move</span>}
-        <span>Minutes from {origin}</span>
-      </div>
-    </div>
+    <TimeChart
+      replay
+      limit={80}
+      lines={lines}
+      marks={marks}
+      labelAt={(i) => `${s.series.offset[i]} min from ${origin}`}
+    />
   );
 }
 
-function Marker({ x, label, color, h }: { x: number; label: string; color: string; h: number }) {
+const explore = raw.explore;
+const clock = (i: number) => {
+  const minutes = i * explore.stepMin;
+  const hh = String(Math.floor((minutes % 1440) / 60)).padStart(2, "0");
+  return `Day ${explore.firstDay + Math.floor(minutes / 1440)} ${hh}:${minutes % 60 ? "30" : "00"}`;
+};
+
+function linkLoad(id: string) {
+  const episodes = explore.links.filter((l) => l.id === id).reduce((sum, l) => sum + l.episodes.length, 0);
+  return episodes >= 3
+    ? { color: "var(--crimson)", width: 3 }
+    : episodes > 0
+      ? { color: "var(--amber)", width: 2.4 }
+      : { color: "var(--border)", width: 1.6 };
+}
+
+function LinkHistory({ id }: { id: string }) {
+  const both = explore.links.filter((l) => l.id === id);
+  const [dir, setDir] = useState(both[0].peak >= both[1].peak ? 0 : 1);
+  const l = both[dir];
   return (
-    <g>
-      <line x1={x} x2={x} y1={14} y2={h} stroke={color} strokeWidth="1.2" />
-      <text x={x + 3} y={10} fontSize="10" fill={color}>
-        {label}
-      </text>
-    </g>
+    <Card title={`${id} over two weeks`} subtitle="Half-hour peaks">
+      <div className="flex flex-wrap gap-1 mb-2">
+        {both.map((b, i) => (
+          <button
+            key={b.direction}
+            onClick={() => setDir(i)}
+            className={`h-7 px-2.5 text-[11px] rounded-full border ${i === dir ? "bg-navy text-white border-navy" : "border-border"}`}
+          >
+            {b.direction}
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-4 gap-2 mb-2">
+        <Stat label="Peak load %" value={l.peak} />
+        <Stat label="Episodes" value={l.episodes.length} />
+        <Stat label="Alerts" value={l.alerts.length} />
+        <Stat label="Services on link" value={l.services} />
+      </div>
+      <TimeChart
+        key={`${id}-${dir}`}
+        limit={80}
+        labelAt={clock}
+        bands={l.episodes}
+        marks={l.alerts.map((at) => ({ at, label: "", color: "var(--amber)" }))}
+        lines={[
+          { name: "Utilisation %", color: "var(--navy)", values: l.util },
+          { name: "Forecast risk %", color: "var(--blue)", values: l.risk },
+        ]}
+      />
+      <p className="text-[11px] text-muted-foreground mt-1">Red shading: violation episode. Orange line: alert.</p>
+    </Card>
+  );
+}
+
+function ThresholdExplorer() {
+  const rows = explore.tradeoff;
+  const chosenAt = rows.findIndex((r) => r.threshold === def.threshold);
+  const [i, setI] = useState(Math.max(0, chosenAt));
+  const r = rows[i];
+  return (
+    <Card title="Move the alert threshold" subtitle="See what you gain and what it costs">
+      <input
+        type="range"
+        min={0}
+        max={rows.length - 1}
+        value={i}
+        onChange={(e) => setI(Number(e.target.value))}
+        className="w-full"
+        aria-label="Alert threshold"
+      />
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-2">
+        <Stat label={i === chosenAt ? "Threshold (in use)" : "Threshold"} value={pct(r.threshold)} />
+        <Stat label="Warned in time" value={pct(r.recall)} />
+        <Stat label="Alerts that were right" value={pct(r.precision)} />
+        <Stat label="Alerts in 2 weeks" value={r.alerts} />
+        <Stat label="False alerts / day / 100" value={r.falsePerDay} />
+      </div>
+      <p className="text-[11px] text-muted-foreground mt-2">
+        These are test-week results, for understanding the trade-off. The threshold in use was picked on the tuning
+        weeks; picking a new one from this slider would make the scorecard unfair.
+      </p>
+    </Card>
   );
 }

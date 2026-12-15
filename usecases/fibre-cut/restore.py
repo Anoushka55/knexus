@@ -366,6 +366,21 @@ def main():
                               "Segments in series raise the same alarms. An optical time-domain reflectometer "
                               "(OTDR) test is needed to find which one."))
 
+    what_if = {}
+    for f in fibres:  # every segment at the same weekday afternoon, for the clickable map
+        plan = restore(f, t, links, circuits, services, load, capacity, profiles)
+        naive = restore(f, t, links, circuits, services, load, capacity, profiles, check_capacity=False)
+        _, ck, sv, cu = impact_from_graph(edges, [f])
+        kinds = Counter(kind for kind, _, _ in plan["result"].values())
+        same = next(names for names, ports_ in hyps if f in names)
+        what_if[f] = dict(
+            cutLinks=sorted(links[i]["id"] for i in plan["dead"]),
+            viaLinks=sorted({links[i]["id"] for kind, path, _ in plan["result"].values() if kind == "reroute"
+                             for i, _ in path}),
+            circuits=len(ck), services=len(sv), customers=len(cu), protection=kinds["protection"],
+            reroute=kinds["reroute"], unrestored=kinds["unrestored"], maxPlanned=round(plan["max_util"] * 100),
+            maxNaive=round(naive["max_util"] * 100), lookalikes=[n for n in same if n != f])
+
     angle = [2 * np.pi * i / len(pops) - np.pi / 2 for i in range(len(pops))]
     result = dict(
         synthetic=True,
@@ -375,7 +390,7 @@ def main():
         map=dict(pops=[dict(name=p, x=round(float(160 + 125 * np.cos(a)), 1),
                             y=round(float(160 + 125 * np.sin(a)), 1)) for p, a in zip(pops, angle)],
                  links=[dict(id=link["id"], a=link["a"], b=link["b"]) for link in links]),
-        ontology=base.ontology_usage(edges), answers=len(hyps),
+        ontology=base.ontology_usage(edges), answers=len(hyps), whatIf=what_if,
         limit=LIMIT, missAssumed=MISS, localisation=localisation, restoration=restoration, scenarios=scenarios,
     )
     data = HERE / "data"

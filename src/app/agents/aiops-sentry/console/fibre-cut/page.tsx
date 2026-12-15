@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { Card } from "@/components/aiops/primitives";
 import { Footnote, Steps, Table, Tabs, type Step } from "@/components/aiops/detail";
+import { DiscoveryRun, NetworkExplorer } from "@/components/aiops/explore";
+import { TopologyMap } from "@/components/aiops/topology-map";
 import raw from "@/lib/aiops/fibre-cut-data.json";
+import topo from "@/lib/aiops/topology-data.json";
 
 // Everything on this screen comes from usecases/fibre-cut/restore.py.
 // The data is generated; see usecases/fibre-cut/README.md.
@@ -44,7 +47,15 @@ const CUSTOMER: Record<Outcome, string> = {
   reroute: "Waiting for reroute approval",
   unrestored: "Some traffic cannot be restored",
 };
-const TABS = ["Incident view", "Affected customers", "How it works", "Accuracy and weak points"];
+const TABS = [
+  "Incident view",
+  "Try any cut",
+  "Affected customers",
+  "Discovery",
+  "Network and ontology",
+  "How it works",
+  "Accuracy and weak points",
+];
 const FILTERS = ["all", "unrestored", "reroute", "protection"] as const;
 
 const steps: Step[] = [
@@ -114,7 +125,7 @@ export default function FibreCut() {
 
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
 
-      {(tab === TABS[0] || tab === TABS[1]) && (
+      {(tab === "Incident view" || tab === "Affected customers") && (
         <div className="flex flex-wrap gap-2">
           {scenarios.map((x) => (
             <button
@@ -138,7 +149,16 @@ export default function FibreCut() {
         <div className="grid grid-cols-12 gap-4">
           <div className="col-span-12 xl:col-span-5 space-y-4">
             <Card title="Backbone" subtitle={`${raw.network.pops} PoPs · ${raw.network.links} links`}>
-              <NetworkMap s={s} approved={approved} />
+              <TopologyMap
+                onOpen={() => setTab("Network and ontology")}
+                styleFor={(l) =>
+                  s.cutLinks.includes(l)
+                    ? { color: "var(--crimson)", width: 3, dash: "5 4" }
+                    : approved && s.viaLinks.includes(l)
+                      ? { color: "var(--teal)", width: 2.6 }
+                      : undefined
+                }
+              />
               <div className="flex flex-wrap gap-4 text-[11px] text-muted-foreground mt-2">
                 <span className="text-crimson">- - Cut links ({s.cutLinks.join(", ")})</span>
                 {approved && <span className="text-teal">— Carrying rerouted traffic</span>}
@@ -250,7 +270,11 @@ export default function FibreCut() {
         </div>
       )}
 
-      {tab === TABS[1] && (
+      {tab === "Try any cut" && <WhatIf />}
+      {tab === "Discovery" && <DiscoveryRun />}
+      {tab === "Network and ontology" && <NetworkExplorer />}
+
+      {tab === "Affected customers" && (
         <Card title="Who needs to hear from us" subtitle={`${s.notify.length} customers · worst affected first`}>
           <Table
             key={s.id}
@@ -273,7 +297,7 @@ export default function FibreCut() {
         </Card>
       )}
 
-      {tab === TABS[2] && (
+      {tab === "How it works" && (
         <div className="space-y-4">
           <p className="text-sm max-w-3xl">
             In one line: when a fibre is cut, say where, say who is hurt, and get as much traffic back as the network
@@ -299,7 +323,7 @@ export default function FibreCut() {
         </div>
       )}
 
-      {tab === TABS[3] && (
+      {tab === "Accuracy and weak points" && (
         <div className="space-y-4">
           <div className="grid grid-cols-12 gap-4">
             <Card
@@ -365,37 +389,90 @@ export default function FibreCut() {
   );
 }
 
-function NetworkMap({ s, approved }: { s: Scenario; approved: boolean }) {
-  const { pops, links } = raw.map;
+type Trial = {
+  cutLinks: string[];
+  viaLinks: string[];
+  circuits: number;
+  services: number;
+  customers: number;
+  protection: number;
+  reroute: number;
+  unrestored: number;
+  maxPlanned: number;
+  maxNaive: number;
+  lookalikes: string[];
+};
+const trials = raw.whatIf as unknown as Record<string, Trial>;
+const topoLinks = topo.links as unknown as Record<string, { fibres: string[] }>;
+const ducts = (link: string) => Object.keys(trials).filter((f) => trials[f].cutLinks.includes(link));
+
+function WhatIf() {
+  const [link, setLink] = useState("LNK-010");
+  const [fibre, setFibre] = useState(() => ducts("LNK-010")[0]);
+  const [fix, setFix] = useState(true);
+  const t = trials[fibre];
+  const pick = (kind: "link" | "pop", id: string) => {
+    if (kind !== "link" || !topoLinks[id]) return;
+    setLink(id);
+    setFibre(ducts(id)[0]);
+  };
+  const back = t.protection + (fix ? t.reroute : 0);
+
   return (
-    <svg viewBox="0 0 320 320" className="w-full max-w-[420px] mx-auto" role="img" aria-label="Backbone map">
-      {links.map((l) => {
-        const cut = s.cutLinks.includes(l.id);
-        const via = approved && s.viaLinks.includes(l.id);
-        return (
-          <line
-            key={l.id}
-            x1={pops[l.a].x}
-            y1={pops[l.a].y}
-            x2={pops[l.b].x}
-            y2={pops[l.b].y}
-            stroke={cut ? "var(--crimson)" : via ? "var(--teal)" : "var(--border)"}
-            strokeWidth={cut || via ? 2.5 : 1.2}
-            strokeDasharray={cut ? "5 4" : undefined}
-          >
-            <title>{l.id}</title>
-          </line>
-        );
-      })}
-      {pops.map((p) => (
-        <g key={p.name}>
-          <circle cx={p.x} cy={p.y} r="6" fill="var(--navy)" />
-          <text x={p.x} y={p.y < 160 ? p.y - 10 : p.y + 17} textAnchor="middle" fontSize="9" fill="var(--foreground)">
-            {p.name}
-          </text>
-        </g>
-      ))}
-    </svg>
+    <div className="grid grid-cols-12 gap-4">
+      <Card title="Cut any fibre" subtitle="Click a link on the map" className="col-span-12 xl:col-span-6">
+        <TopologyMap
+          selected={link}
+          onSelect={pick}
+          styleFor={(l) =>
+            t.cutLinks.includes(l)
+              ? { color: "var(--crimson)", width: 3, dash: "5 4" }
+              : fix && t.viaLinks.includes(l)
+                ? { color: "var(--teal)", width: 2.6 }
+                : undefined
+          }
+        />
+      </Card>
+      <Card title={`If ${fibre} is cut`} subtitle={`Fibre under ${link}`} className="col-span-12 xl:col-span-6">
+        <div className="flex flex-wrap gap-1 mb-3">
+          {ducts(link).map((f) => (
+            <button
+              key={f}
+              onClick={() => setFibre(f)}
+              className={`h-7 px-2.5 text-[11px] font-mono rounded-full border ${f === fibre ? "bg-navy text-white border-navy" : "border-border"}`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-4 gap-2 mb-3">
+          <Stat label="Links down" value={t.cutLinks.length} />
+          <Stat label="Circuits" value={t.circuits} />
+          <Stat label="Services" value={t.services} />
+          <Stat label="Customers" value={t.customers} />
+        </div>
+        <div className="h-3 flex rounded-aiops-sm overflow-hidden border border-border bg-background">
+          <div className="bg-navy transition-all duration-500" style={{ width: `${(t.protection / t.circuits) * 100}%` }} />
+          <div className="bg-teal transition-all duration-500" style={{ width: `${fix ? (t.reroute / t.circuits) * 100 : 0}%` }} />
+        </div>
+        <p className="text-xs mt-2">
+          <b>{back}</b> of {t.circuits} circuits back: {t.protection} by protection, {t.reroute} by reroute.{" "}
+          <b className="text-crimson">{t.unrestored}</b> cannot be placed.
+        </p>
+        <label className="flex items-center gap-2 text-xs mt-3">
+          <input type="checkbox" checked={fix} onChange={(e) => setFix(e.target.checked)} />
+          Apply the planned reroutes
+        </label>
+        <p className="text-xs mt-3">
+          Highest link load: <b>{t.maxPlanned}%</b> with this plan, <b>{t.maxNaive}%</b> with shortest-path rerouting.
+        </p>
+        <p className="text-[11px] text-muted-foreground mt-2">
+          {t.lookalikes.length
+            ? `Port alarms cannot tell this cut apart from ${t.lookalikes.join(", ")}.`
+            : "Port alarms are unique to this segment."}
+        </p>
+      </Card>
+    </div>
   );
 }
 

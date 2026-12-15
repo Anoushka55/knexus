@@ -751,6 +751,24 @@ def main():
                      before=o["before"] if o["moved"] else None, after=o["after"] if o["moved"] else None)
                 for o in sorted(outcomes, key=lambda o: o["t"])],
     )
+    # half-hour peaks per link direction over the two test weeks, for the interactive chart
+    span = slice(VAL_END, T)
+    peak = lambda x: np.round(x[:, span].reshape(n_dir, -1, 30).max(axis=2) * 100).astype(int).tolist()
+    u, s_ = peak(util), peak(score)
+    exposed = [len(traverse_impact(edges, link["id"])[1]) for link in links]
+    result["explore"] = dict(
+        firstDay=VAL_END // DAY + 1, stepMin=30,
+        links=[dict(id=links[k // 2]["id"], direction=directed_name(k)[1], util=u[k], risk=s_[k],
+                    peak=max(u[k]), services=exposed[k // 2],
+                    episodes=[[(a - VAL_END) // 30, (b - VAL_END) // 30] for j, a, b in episodes if j == k and a >= VAL_END],
+                    alerts=[(t - VAL_END) // 30 for j, t in alerts if j == k])
+               for k in range(n_dir)],
+        tradeoff=[],
+    )
+    for thr_try in sorted(set([round(float(x), 3) for x in np.linspace(0.05, 0.95, 19)] + [round(thr, 3)])):
+        m = evaluate(alerts_from_score(score, thr_try, busy, VAL_END, T), episodes, cause, VAL_END, T, n_dir)
+        result["explore"]["tradeoff"].append(dict(threshold=thr_try, recall=m["recall"], precision=m["precision"],
+                                                  alerts=m["alerts"], falsePerDay=m["false_alerts_per_day_per_100"]))
 
     data = HERE / "data"
     data.mkdir(parents=True, exist_ok=True)
