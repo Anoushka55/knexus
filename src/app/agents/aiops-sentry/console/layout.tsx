@@ -20,6 +20,8 @@ import {
   Share2,
   Gauge as GaugeIcon,
   Cable,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { SessionProvider, useSession } from "@/lib/aiops/session";
 import { kpis, scenarios } from "@/lib/aiops";
@@ -53,36 +55,66 @@ export default function AiOpsSentryLayout({ children }: { children: React.ReactN
 
 function AppLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const [hover, setHover] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const { scenario, setScenario, live, setLive, shift } = useSession();
   const k = kpis(shift);
 
   return (
     <div className="aiops-theme min-h-screen flex bg-background text-foreground">
       <aside
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-        className={`${hover ? "w-60" : "w-14"} transition-[width] duration-200 bg-navy text-navy-foreground border-r border-sidebar-border flex flex-col sticky top-0 h-screen z-30`}
+        className={`${expanded ? "w-60" : "w-14"} transition-[width] duration-200 bg-navy text-navy-foreground border-r border-sidebar-border flex flex-col sticky top-0 h-screen z-30`}
       >
-        <Link
-          href="/"
-          title="Back to K-Nexus.AI"
-          className="h-14 flex items-center px-3 border-b border-sidebar-border hover:bg-sidebar-accent transition-colors"
+        <div
+          className={`h-14 flex items-center border-b border-sidebar-border ${expanded ? "px-3 gap-1" : "justify-center"}`}
         >
-          <div className="w-8 h-8 shrink-0">
-            <svg viewBox="0 0 32 32" width={32} height={32}>
-              <rect x="3" y="3" width="11" height="11" fill="#fff" />
-              <rect x="18" y="3" width="11" height="11" fill="#005EB8" />
-              <rect x="3" y="18" width="11" height="11" fill="#005EB8" />
-              <rect x="18" y="18" width="11" height="11" fill="#00B0A0" />
-            </svg>
-          </div>
-          {hover && (
-            <span className="ml-2 text-sm font-semibold tracking-tight leading-tight">
-              AI Operations
-            </span>
+          {expanded && (
+            <Link
+              href="/"
+              title="Back to K-Nexus.AI"
+              className="flex items-center min-w-0 flex-1 h-9 -mx-1 px-1 rounded-aiops-sm hover:bg-sidebar-accent transition-colors"
+            >
+              <div className="w-8 h-8 shrink-0">
+                <svg viewBox="0 0 32 32" width={32} height={32}>
+                  <rect x="3" y="3" width="11" height="11" fill="#fff" />
+                  <rect x="18" y="3" width="11" height="11" fill="#005EB8" />
+                  <rect x="3" y="18" width="11" height="11" fill="#005EB8" />
+                  <rect x="18" y="18" width="11" height="11" fill="#00B0A0" />
+                </svg>
+              </div>
+              <span className="ml-2 text-sm font-semibold tracking-tight leading-tight truncate">
+                AI SRE Operations
+              </span>
+            </Link>
           )}
-        </Link>
+          <button
+            onClick={() => setExpanded((e) => !e)}
+            title={expanded ? "Collapse sidebar" : "Expand sidebar"}
+            className={`shrink-0 w-7 h-7 flex items-center justify-center rounded-aiops-sm text-white/70 hover:bg-sidebar-accent hover:text-white ${expanded ? "" : "mx-auto"}`}
+          >
+            {expanded ? (
+              <PanelLeftClose className="w-4 h-4" />
+            ) : (
+              <PanelLeftOpen className="w-4 h-4" />
+            )}
+          </button>
+        </div>
+
+        {!expanded && (
+          <Link
+            href="/"
+            title="Back to K-Nexus.AI"
+            className="flex items-center justify-center h-12 border-b border-sidebar-border hover:bg-sidebar-accent transition-colors"
+          >
+            <div className="w-7 h-7 shrink-0">
+              <svg viewBox="0 0 32 32" width={28} height={28}>
+                <rect x="3" y="3" width="11" height="11" fill="#fff" />
+                <rect x="18" y="3" width="11" height="11" fill="#005EB8" />
+                <rect x="3" y="18" width="11" height="11" fill="#005EB8" />
+                <rect x="18" y="18" width="11" height="11" fill="#00B0A0" />
+              </svg>
+            </div>
+          </Link>
+        )}
 
         <nav className="flex-1 py-3 overflow-y-auto">
           <div className="pb-3 mb-3 border-b border-sidebar-border">
@@ -92,7 +124,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
               className="flex items-center h-9 px-3 mx-2 rounded-aiops-sm text-[13px] text-white/70 hover:bg-sidebar-accent hover:text-white"
             >
               <Home className="w-4 h-4 shrink-0" />
-              {hover && <span className="ml-3 truncate">Back to K-Nexus</span>}
+              {expanded && <span className="ml-3 truncate">Back to K-Nexus</span>}
             </Link>
           </div>
 
@@ -111,13 +143,13 @@ function AppLayout({ children }: { children: React.ReactNode }) {
                 title={item.label}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                {hover && <span className="ml-3 truncate">{item.label}</span>}
+                {expanded && <span className="ml-3 truncate">{item.label}</span>}
               </Link>
             );
           })}
         </nav>
 
-        {hover && (
+        {expanded && (
           <div className="px-4 py-3 border-t border-sidebar-border text-[10px] text-white/50 leading-relaxed">
             Illustrative data
           </div>
@@ -128,7 +160,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="h-14 bg-surface border-b border-border flex items-center px-5 gap-3 sticky top-0 z-20">
           <div className="flex items-baseline gap-2 min-w-0 shrink-0">
             <span className="text-sm font-semibold text-navy whitespace-nowrap">
-              AI Operations Control Tower
+              AI SRE Operations Control Tower
             </span>
             <span className="hidden xl:inline text-xs text-muted-foreground truncate">
               / {labelFor(path ?? "")}

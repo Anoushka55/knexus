@@ -44,7 +44,7 @@ export default function Dashboard() {
       {/* Page header */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-navy">AI Operations Control Tower</h1>
+          <h1 className="text-lg font-semibold text-navy">AI SRE Operations Control Tower</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             AI-powered service assurance and autonomous operations across connectivity, cloud,
             communication, infrastructure and security.
@@ -83,7 +83,7 @@ export default function Dashboard() {
           tooltip="Correlated problems currently open across all domains."
         >
           <div className="text-2xl font-semibold text-navy tabular-nums">{k.activeProblems}</div>
-          <div className="flex gap-1 mt-2">
+          <div className="flex flex-wrap gap-1 mt-2">
             <Pill tone="crimson">P1 · {k.bySeverity.P1}</Pill>
             <Pill tone="amber">P2 · {k.bySeverity.P2}</Pill>
             <Pill tone="blue">P3 · {k.bySeverity.P3}</Pill>

@@ -7,7 +7,8 @@ export type AgentCategory =
   | "Customer Experience"
   | "Sales"
   | "Finance"
-  | "Legal";
+  | "Legal"
+  | "SRE";
 
 export interface IntegrationBadge {
   name: string;
@@ -95,10 +96,10 @@ export const agents: AgentData[] = [
   },
   {
     id: "aiops-sentry",
-    title: "AI Operations",
+    title: "AI SRE Operations",
     description:
       "Monitor network and IT operations in real time, predicting incidents before they impact service.",
-    categories: ["IT", "Operations"],
+    categories: ["IT", "Operations", "SRE"],
     accuracy: 96,
     accessLink: "/agents/aiops-sentry/console",
     videoUrl: null,
@@ -939,4 +940,5 @@ export const agentCategories: AgentCategory[] = [
   "Sales",
   "Finance",
   "Legal",
+  "SRE",
 ];
